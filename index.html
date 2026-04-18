@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rodney — Web Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --gold: #C9A96E; --gold-light: #E8D5A3; --gold-dim: #7a6040;
+    --ink: #0D0D0D; --ink-2: #1a1a1a; --ink-3: #2a2a2a;
+    --smoke: #6b6b6b; --mist: #a0a0a0; --ivory: #F7F4EE; --ivory-2: #EDE9E0;
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: 'DM Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--ink); color: var(--ivory); overflow-x: hidden; cursor: none; }
+
+  #cursor { width:10px; height:10px; background:var(--gold); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9999; mix-blend-mode:difference; }
+  #cursor-ring { width:36px; height:36px; border:1px solid var(--gold); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9998; opacity:0.5; transition:transform 0.4s cubic-bezier(.23,1,.32,1); }
+
+  nav { position:fixed; top:0; left:0; right:0; padding:28px 60px; display:flex; align-items:center; justify-content:space-between; z-index:100; background:linear-gradient(to bottom,rgba(13,13,13,0.95),transparent); }
+  .nav-logo { font-family:var(--serif); font-size:22px; font-weight:300; letter-spacing:0.18em; color:var(--ivory); text-transform:uppercase; }
+  .nav-logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:40px; list-style:none; }
+  .nav-links a { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--mist); text-decoration:none; transition:color 0.3s; }
+  .nav-links a:hover { color:var(--gold); }
+  .nav-cta { font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink); background:var(--gold); border:none; padding:12px 28px; cursor:none; font-family:var(--sans); font-weight:500; transition:background 0.3s, transform 0.2s; }
+  .nav-cta:hover { background:var(--gold-light); transform:translateY(-1px); }
+
+  #hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; padding:120px 40px 80px; overflow:hidden; }
+  .hero-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(201,169,110,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,169,110,0.04) 1px,transparent 1px); background-size:80px 80px; opacity:0.6; }
+  .hero-glow { position:absolute; width:600px; height:600px; background:radial-gradient(circle,rgba(201,169,110,0.08) 0%,transparent 70%); top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; }
+  .hero-eyebrow { font-size:11px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); margin-bottom:32px; opacity:0; animation:fadeUp 1s 0.2s forwards; font-weight:400; }
+  .hero-title { font-family:var(--serif); font-size:clamp(56px,8vw,108px); font-weight:300; line-height:1.0; color:var(--ivory); margin-bottom:12px; opacity:0; animation:fadeUp 1s 0.4s forwards; }
+  .hero-title em { font-style:italic; color:var(--gold); }
+  .hero-subtitle { font-family:var(--serif); font-size:clamp(22px,3vw,38px); font-weight:300; font-style:italic; color:var(--smoke); margin-bottom:48px; opacity:0; animation:fadeUp 1s 0.6s forwards; }
+  .hero-desc { max-width:520px; font-size:15px; line-height:1.8; color:var(--mist); margin:0 auto 60px; font-weight:300; opacity:0; animation:fadeUp 1s 0.8s forwards; }
+  .hero-actions { display:flex; gap:20px; align-items:center; justify-content:center; opacity:0; animation:fadeUp 1s 1s forwards; }
+  .btn-primary { background:var(--gold); color:var(--ink); border:none; padding:18px 44px; font-family:var(--sans); font-size:11px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; cursor:none; transition:background 0.3s, transform 0.2s; text-decoration:none; display:inline-block; }
+  .btn-primary:hover { background:var(--gold-light); transform:translateY(-2px); }
+  .btn-ghost { background:transparent; color:var(--ivory); border:1px solid rgba(201,169,110,0.3); padding:18px 44px; font-family:var(--sans); font-size:11px; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; cursor:none; transition:border-color 0.3s, color 0.3s, transform 0.2s; text-decoration:none; display:inline-block; }
+  .btn-ghost:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-2px); }
+  .hero-scroll { position:absolute; bottom:48px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; animation:fadeUp 1s 1.4s forwards; }
+  .scroll-label { font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--smoke); }
+  .scroll-line { width:1px; height:48px; background:linear-gradient(to bottom,var(--gold),transparent); animation:scrollPulse 2s infinite; }
+
+  .marquee-section { border-top:1px solid rgba(201,169,110,0.15); border-bottom:1px solid rgba(201,169,110,0.15); padding:20px 0; overflow:hidden; background:var(--ink-2); }
+  .marquee-track { display:flex; gap:80px; white-space:nowrap; animation:marquee 24s linear infinite; width:max-content; }
+  .marquee-item { font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold-dim); display:flex; align-items:center; gap:20px; }
+  .marquee-dot { width:4px; height:4px; background:var(--gold); border-radius:50%; opacity:0.5; display:inline-block; }
+
+  #vision { padding:160px 60px; max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:100px; align-items:center; }
+  .vision-label { font-size:10px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); margin-bottom:28px; display:flex; align-items:center; gap:16px; }
+  .vision-label::before { content:''; display:block; width:40px; height:1px; background:var(--gold); }
+  .vision-heading { font-family:var(--serif); font-size:clamp(36px,4vw,56px); font-weight:300; line-height:1.2; margin-bottom:32px; color:var(--ivory); }
+  .vision-heading em { font-style:italic; color:var(--gold); }
+  .vision-text { font-size:15px; line-height:1.9; color:var(--smoke); font-weight:300; margin-bottom:16px; }
+  .vision-visual { position:relative; aspect-ratio:4/5; background:var(--ink-2); border:1px solid rgba(201,169,110,0.12); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .vision-rings { position:absolute; width:300px; height:300px; }
+  .ring { position:absolute; border-radius:50%; border:1px solid rgba(201,169,110,0.2); top:50%; left:50%; transform:translate(-50%,-50%); animation:ringPulse 4s ease-in-out infinite; }
+  .ring:nth-child(1) { width:80px; height:80px; }
+  .ring:nth-child(2) { width:160px; height:160px; animation-delay:0.5s; }
+  .ring:nth-child(3) { width:240px; height:240px; animation-delay:1s; }
+  .ring:nth-child(4) { width:320px; height:320px; animation-delay:1.5s; }
+  .ring-center { width:12px; height:12px; background:var(--gold); border-radius:50%; position:relative; z-index:2; box-shadow:0 0 20px rgba(201,169,110,0.5); }
+  .vision-corner { position:absolute; width:24px; height:24px; border-color:var(--gold); border-style:solid; opacity:0.4; }
+  .vision-corner.tl { top:16px; left:16px; border-width:1px 0 0 1px; }
+  .vision-corner.tr { top:16px; right:16px; border-width:1px 1px 0 0; }
+  .vision-corner.bl { bottom:16px; left:16px; border-width:0 0 1px 1px; }
+  .vision-corner.br { bottom:16px; right:16px; border-width:0 1px 1px 0; }
+
+  #work { padding:120px 60px; background:var(--ink-2); }
+  .section-header { max-width:1200px; margin:0 auto 80px; display:flex; align-items:flex-end; justify-content:space-between; }
+  .section-label { font-size:10px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; display:flex; align-items:center; gap:16px; }
+  .section-label::before { content:''; display:block; width:40px; height:1px; background:var(--gold); }
+  .section-title { font-family:var(--serif); font-size:clamp(32px,4vw,52px); font-weight:300; color:var(--ivory); line-height:1.15; }
+  .section-title em { font-style:italic; color:var(--gold); }
+  .section-count { font-family:var(--serif); font-size:80px; font-weight:300; color:rgba(201,169,110,0.1); line-height:1; }
+  .portfolio-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1.3fr 1fr; gap:2px; }
+  .portfolio-item { position:relative; overflow:hidden; cursor:none; background:var(--ink-3); }
+  .portfolio-item:nth-child(1) { grid-row:span 2; }
+  .portfolio-inner { min-height:320px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; padding:40px; position:relative; overflow:hidden; }
+  .portfolio-item:nth-child(1) .portfolio-inner { min-height:640px; }
+  .portfolio-bg { position:absolute; inset:0; transition:transform 0.7s cubic-bezier(.23,1,.32,1); }
+  .portfolio-item:hover .portfolio-bg { transform:scale(1.04); }
+  .portfolio-bg-1 { background:linear-gradient(135deg,#1a1208,#2a1f0e,#1a1208); }
+  .portfolio-bg-2 { background:linear-gradient(135deg,#0d1a1a,#0d2020,#0d1212); }
+  .portfolio-bg-3 { background:linear-gradient(135deg,#0d0d1a,#151520,#0d0d1a); }
+  .portfolio-bg-4 { background:linear-gradient(135deg,#1a0d0d,#201010,#1a0d0d); }
+  .portfolio-geo { position:absolute; opacity:0.12; transition:opacity 0.4s; }
+  .portfolio-item:hover .portfolio-geo { opacity:0.22; }
+  .portfolio-content { position:relative; z-index:2; }
+  .portfolio-tag { font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; display:block; }
+  .portfolio-title { font-family:var(--serif); font-size:clamp(22px,2.5vw,32px); font-weight:300; color:var(--ivory); line-height:1.2; margin-bottom:12px; }
+  .portfolio-desc { font-size:13px; color:var(--smoke); line-height:1.7; font-weight:300; max-width:320px; }
+  .portfolio-arrow { position:absolute; top:32px; right:32px; width:40px; height:40px; border:1px solid rgba(201,169,110,0.3); display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:18px; transition:background 0.3s, border-color 0.3s, transform 0.3s; z-index:2; }
+  .portfolio-item:hover .portfolio-arrow { background:var(--gold); color:var(--ink); border-color:var(--gold); transform:rotate(45deg); }
+
+  .stats-wrap { background:var(--ink); padding:0 60px; }
+  #stats { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(201,169,110,0.1); border:1px solid rgba(201,169,110,0.1); }
+  .stat-item { padding:60px 48px; background:var(--ink); text-align:center; }
+  .stat-number { font-family:var(--serif); font-size:clamp(44px,5vw,72px); font-weight:300; color:var(--gold); line-height:1; margin-bottom:12px; display:block; }
+  .stat-label { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--smoke); }
+
+  #services { padding:160px 60px; background:var(--ink-2); }
+  .services-inner { max-width:1200px; margin:0 auto; }
+  .services-grid { margin-top:80px; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:rgba(201,169,110,0.08); }
+  .service-card { padding:56px 44px; background:var(--ink-2); transition:background 0.4s; position:relative; overflow:hidden; }
+  .service-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform 0.4s cubic-bezier(.23,1,.32,1); }
+  .service-card:hover::after { transform:scaleX(1); }
+  .service-card:hover { background:rgba(201,169,110,0.04); }
+  .service-num { font-family:var(--serif); font-size:13px; color:var(--gold-dim); margin-bottom:32px; display:block; font-style:italic; }
+  .service-icon { width:40px; height:40px; margin-bottom:28px; opacity:0.7; }
+  .service-title { font-family:var(--serif); font-size:24px; font-weight:400; color:var(--ivory); margin-bottom:16px; line-height:1.2; }
+  .service-desc { font-size:14px; line-height:1.8; color:var(--smoke); font-weight:300; }
+
+  #testimonials { padding:160px 60px; max-width:900px; margin:0 auto; text-align:center; }
+  .testimonial-quote { font-family:var(--serif); font-size:clamp(22px,3vw,36px); font-weight:300; font-style:italic; line-height:1.6; color:var(--ivory); margin-bottom:48px; position:relative; transition:opacity 0.3s; }
+  .testimonial-quote::before { content:'\201C'; font-size:120px; color:var(--gold); opacity:0.15; position:absolute; top:-40px; left:-20px; font-family:var(--serif); line-height:1; }
+  .testimonial-author { display:flex; align-items:center; justify-content:center; gap:20px; }
+  .author-line { width:40px; height:1px; background:var(--gold); opacity:0.5; }
+  .author-name { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); font-weight:400; transition:opacity 0.3s; }
+  .author-title-text { font-size:12px; letter-spacing:0.1em; color:var(--smoke); font-weight:300; transition:opacity 0.3s; margin-top:4px; }
+  .testimonial-dots { display:flex; gap:8px; justify-content:center; margin-top:60px; }
+  .t-dot { width:6px; height:6px; border-radius:50%; background:var(--ink-3); border:1px solid rgba(201,169,110,0.3); cursor:none; transition:background 0.3s; }
+  .t-dot.active { background:var(--gold); }
+
+  #cta { padding:160px 60px; background:var(--ink-2); text-align:center; position:relative; overflow:hidden; }
+  .cta-bg-text { position:absolute; font-family:var(--serif); font-size:clamp(80px,14vw,200px); font-weight:300; color:rgba(201,169,110,0.03); top:50%; left:50%; transform:translate(-50%,-50%); white-space:nowrap; pointer-events:none; }
+  .cta-inner { position:relative; z-index:2; }
+  .cta-pretitle { font-size:10px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); margin-bottom:32px; }
+  .cta-heading { font-family:var(--serif); font-size:clamp(44px,6vw,84px); font-weight:300; color:var(--ivory); line-height:1.1; margin-bottom:24px; }
+  .cta-heading em { font-style:italic; color:var(--gold); }
+  .cta-sub { font-size:15px; color:var(--smoke); margin-bottom:60px; font-weight:300; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.7; }
+  .cta-email-row { display:flex; max-width:480px; margin:0 auto 20px; border:1px solid rgba(201,169,110,0.25); }
+  .cta-input { flex:1; background:transparent; border:none; padding:18px 24px; font-family:var(--sans); font-size:14px; color:var(--ivory); outline:none; font-weight:300; }
+  .cta-input::placeholder { color:var(--smoke); }
+  .cta-submit { background:var(--gold); border:none; padding:18px 32px; font-family:var(--sans); font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--ink); font-weight:500; cursor:none; transition:background 0.3s; white-space:nowrap; }
+  .cta-submit:hover { background:var(--gold-light); }
+  .cta-note { font-size:11px; color:var(--smoke); letter-spacing:0.05em; font-weight:300; opacity:0.7; transition:color 0.3s; }
+
+  footer { padding:60px; border-top:1px solid rgba(201,169,110,0.1); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+  .footer-logo { font-family:var(--serif); font-size:20px; font-weight:300; letter-spacing:0.18em; text-transform:uppercase; }
+  .footer-logo span { color:var(--gold); }
+  .footer-links { display:flex; gap:32px; list-style:none; }
+  .footer-links a { font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--smoke); text-decoration:none; transition:color 0.3s; }
+  .footer-links a:hover { color:var(--gold); }
+  .footer-copy { font-size:11px; color:var(--smoke); opacity:0.6; font-weight:300; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scrollPulse { 0%,100% { opacity:0.4; } 50% { opacity:1; } }
+  @keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @keyframes ringPulse { 0%,100% { opacity:0.2; transform:translate(-50%,-50%) scale(1); } 50% { opacity:0.5; transform:translate(-50%,-50%) scale(1.04); } }
+  .reveal { opacity:0; transform:translateY(32px); transition:opacity 0.9s cubic-bezier(.23,1,.32,1), transform 0.9s cubic-bezier(.23,1,.32,1); }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @media (max-width:900px) {
+    nav { padding:20px 24px; }
+    .nav-links { display:none; }
+    #vision { grid-template-columns:1fr; gap:60px; padding:80px 24px; }
+    .portfolio-grid { grid-template-columns:1fr; }
+    .portfolio-item:nth-child(1) { grid-row:auto; }
+    #stats { grid-template-columns:repeat(2,1fr); }
+    .stats-wrap { padding:0 24px; }
+    .services-grid { grid-template-columns:1fr; }
+    #work,#services,#cta { padding:80px 24px; }
+    #testimonials { padding:80px 24px; }
+    footer { padding:40px 24px; flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <div class="nav-logo">Axi<span>o</span>m</div>
+  <ul class="nav-links">
+    <li><a href="#vision">Vision</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get in Touch</button>
+</nav>
+
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Intelligence &nbsp;·&nbsp; Precision &nbsp;·&nbsp; Excellence</p>
+  <h1 class="hero-title">Software that<br><em>thinks</em> with you</h1>
+  <p class="hero-subtitle">Refined SaaS for ambitious enterprises</p>
+  <p class="hero-desc">We craft bespoke technology platforms where design and function exist in perfect accord — built for those who accept nothing less than extraordinary.</p>
+  <div class="hero-actions">
+    <a href="#work" class="btn-primary">View Our Work</a>
+    <a href="#vision" class="btn-ghost">Our Philosophy</a>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-label">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="marquee-dot"></span>Enterprise SaaS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Data Intelligence</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>AI Integration</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Cloud Architecture</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Product Design</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>API Ecosystems</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Security & Compliance</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Performance Engineering</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Enterprise SaaS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Data Intelligence</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>AI Integration</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Cloud Architecture</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Product Design</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>API Ecosystems</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Security & Compliance</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Performance Engineering</div>
+  </div>
+</div>
+
+<section id="vision">
+  <div class="reveal">
+    <div class="vision-label">Our philosophy</div>
+    <h2 class="vision-heading">Where precision<br>meets <em>purpose</em></h2>
+    <p class="vision-text">We believe that technology, at its finest, should be invisible — so seamlessly woven into the fabric of your operations that it amplifies human intention without friction.</p>
+    <p class="vision-text">Every platform we architect is a considered response to a complex problem: minimal in form, expansive in capability, enduring in value.</p>
+  </div>
+  <div class="vision-visual reveal">
+    <div class="vision-corner tl"></div>
+    <div class="vision-corner tr"></div>
+    <div class="vision-corner bl"></div>
+    <div class="vision-corner br"></div>
+    <div class="vision-rings">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+    </div>
+    <div class="ring-center"></div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Selected work</div>
+      <h2 class="section-title">Portfolio of<br><em>distinction</em></h2>
+    </div>
+    <div class="section-count">04</div>
+  </div>
+  <div class="portfolio-grid reveal">
+    <div class="portfolio-item">
+      <div class="portfolio-inner">
+        <div class="portfolio-bg portfolio-bg-1"></div>
+        <svg class="portfolio-geo" width="300" height="300" viewBox="0 0 300 300" fill="none" style="top:-20px;right:-20px;">
+          <circle cx="150" cy="150" r="140" stroke="#C9A96E" stroke-width="0.5"/>
+          <circle cx="150" cy="150" r="100" stroke="#C9A96E" stroke-width="0.5"/>
+          <line x1="10" y1="150" x2="290" y2="150" stroke="#C9A96E" stroke-width="0.5"/>
+          <line x1="150" y1="10" x2="150" y2="290" stroke="#C9A96E" stroke-width="0.5"/>
+        </svg>
+        <div class="portfolio-arrow">↗</div>
+        <div class="portfolio-content">
+          <span class="portfolio-tag">Enterprise &nbsp;·&nbsp; 2024</span>
+          <h3 class="portfolio-title">Meridian Analytics<br>Platform</h3>
+          <p class="portfolio-desc">A unified intelligence layer for a Fortune 500 financial group — ingesting 2M+ events daily with sub-100ms query response.</p>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-inner">
+        <div class="portfolio-bg portfolio-bg-2"></div>
+        <svg class="portfolio-geo" width="240" height="240" viewBox="0 0 240 240" fill="none" style="bottom:-10px;right:-10px;">
+          <rect x="20" y="20" width="200" height="200" stroke="#C9A96E" stroke-width="0.5"/>
+          <rect x="60" y="60" width="120" height="120" stroke="#C9A96E" stroke-width="0.5" transform="rotate(45 120 120)"/>
+        </svg>
+        <div class="portfolio-arrow">↗</div>
+        <div class="portfolio-content">
+          <span class="portfolio-tag">SaaS &nbsp;·&nbsp; 2024</span>
+          <h3 class="portfolio-title">Celeste Workflow OS</h3>
+          <p class="portfolio-desc">Modular operations platform serving 340 enterprise clients across 28 countries.</p>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-inner">
+        <div class="portfolio-bg portfolio-bg-3"></div>
+        <svg class="portfolio-geo" width="200" height="200" viewBox="0 0 200 200" fill="none" style="top:10px;left:10px;">
+          <polygon points="100,10 190,55 190,145 100,190 10,145 10,55" stroke="#C9A96E" stroke-width="0.5" fill="none"/>
+          <polygon points="100,40 165,70 165,130 100,160 35,130 35,70" stroke="#C9A96E" stroke-width="0.5" fill="none"/>
+        </svg>
+        <div class="portfolio-arrow">↗</div>
+        <div class="portfolio-content">
+          <span class="portfolio-tag">AI &nbsp;·&nbsp; 2023</span>
+          <h3 class="portfolio-title">Vanta Intelligence Suite</h3>
+          <p class="portfolio-desc">Compliance automation powered by proprietary ML, reducing audit cycles by 73%.</p>
+        </div>
+      </div>
+    </div>
+    <div class="portfolio-item">
+      <div class="portfolio-inner">
+        <div class="portfolio-bg portfolio-bg-4"></div>
+        <div class="portfolio-arrow">↗</div>
+        <div class="portfolio-content">
+          <span class="portfolio-tag">Infrastructure &nbsp;·&nbsp; 2023</span>
+          <h3 class="portfolio-title">Orin Cloud Fabric</h3>
+          <p class="portfolio-desc">Multi-region orchestration layer deployed across 6 continents for a global logistics enterprise.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats-wrap">
+  <div id="stats" class="reveal">
+    <div class="stat-item">
+      <span class="stat-number" data-target="340">0</span>
+      <span class="stat-label">Enterprise clients</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="98" data-suffix="%">0</span>
+      <span class="stat-label">Retention rate</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="12">0</span>
+      <span class="stat-label">Years of mastery</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" data-target="4" data-prefix="$" data-suffix="B+">0</span>
+      <span class="stat-label">Value delivered</span>
+    </div>
+  </div>
+</div>
+
+<section id="services">
+  <div class="services-inner">
+    <div class="reveal" style="margin-bottom:0;">
+      <div class="section-label">What we offer</div>
+      <h2 class="section-title" style="max-width:500px;">Capabilities built for<br><em>the exceptional</em></h2>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <span class="service-num">01</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" rx="2" stroke="#C9A96E" stroke-width="1"/><path d="M12 20h16M20 12v16" stroke="#C9A96E" stroke-width="1"/></svg>
+        <h3 class="service-title">Platform Architecture</h3>
+        <p class="service-desc">Foundational systems designed for longevity — scalable, observable, and crafted to sustain years of growth without architectural debt.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">02</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="12" stroke="#C9A96E" stroke-width="1"/><circle cx="20" cy="20" r="5" stroke="#C9A96E" stroke-width="1"/><path d="M20 4v4M20 32v4M4 20h4M32 20h4" stroke="#C9A96E" stroke-width="1"/></svg>
+        <h3 class="service-title">AI & Data Intelligence</h3>
+        <p class="service-desc">Purpose-built machine learning systems and real-time analytics pipelines that transform raw signals into strategic advantage.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">03</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><path d="M8 28 L20 12 L32 28" stroke="#C9A96E" stroke-width="1" fill="none"/><path d="M4 28h32" stroke="#C9A96E" stroke-width="1"/></svg>
+        <h3 class="service-title">Product Design</h3>
+        <p class="service-desc">Interfaces conceived with the conviction that beauty and utility are not opposites — they are the same thing, achieved with sufficient care.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">04</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><rect x="8" y="8" width="10" height="10" stroke="#C9A96E" stroke-width="1"/><rect x="22" y="8" width="10" height="10" stroke="#C9A96E" stroke-width="1"/><rect x="8" y="22" width="10" height="10" stroke="#C9A96E" stroke-width="1"/><rect x="22" y="22" width="10" height="10" stroke="#C9A96E" stroke-width="1"/></svg>
+        <h3 class="service-title">API Ecosystem Design</h3>
+        <p class="service-desc">Developer-first integration architectures — RESTful, event-driven, and GraphQL systems built to be adopted, not merely deployed.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">05</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><path d="M20 6 L34 14 L34 26 L20 34 L6 26 L6 14 Z" stroke="#C9A96E" stroke-width="1" fill="none"/><path d="M20 14 L28 19 L28 25 L20 30 L12 25 L12 19 Z" stroke="#C9A96E" stroke-width="1" fill="none"/></svg>
+        <h3 class="service-title">Security Engineering</h3>
+        <p class="service-desc">Zero-trust architecture, end-to-end encryption, and compliance frameworks that protect without constraining your operation.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-num">06</span>
+        <svg class="service-icon" viewBox="0 0 40 40" fill="none"><path d="M8 20 Q14 8 20 20 Q26 32 32 20" stroke="#C9A96E" stroke-width="1" fill="none"/><circle cx="8" cy="20" r="2" fill="#C9A96E"/><circle cx="32" cy="20" r="2" fill="#C9A96E"/></svg>
+        <h3 class="service-title">Performance & SRE</h3>
+        <p class="service-desc">Obsessive reliability engineering: 99.99% uptime SLAs, sub-50ms p95 latency targets, and incident response measured in minutes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="reveal">
+    <p class="section-label" style="justify-content:center; margin-bottom:60px;">Client voices</p>
+    <div class="testimonial-quote" id="testimonialQuote">"Axiom didn't build us software. They gave us the ability to think faster than our competitors — and that has proven to be worth considerably more."</div>
+    <div class="testimonial-author">
+      <div class="author-line"></div>
+      <div>
+        <div class="author-name" id="authorName">Helena Marsh</div>
+        <div class="author-title-text" id="authorTitle">Chief Technology Officer, Vantara Group</div>
+      </div>
+      <div class="author-line"></div>
+    </div>
+    <div class="testimonial-dots">
+      <div class="t-dot active" onclick="setTestimonial(0)"></div>
+      <div class="t-dot" onclick="setTestimonial(1)"></div>
+      <div class="t-dot" onclick="setTestimonial(2)"></div>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="cta-bg-text">Axiom</div>
+  <div class="cta-inner reveal">
+    <p class="cta-pretitle">Begin your journey</p>
+    <h2 class="cta-heading">Ready to build<br>something <em>lasting?</em></h2>
+    <p class="cta-sub">Share your vision with us. Our principals will respond within one business day.</p>
+    <div class="cta-email-row">
+      <input class="cta-input" type="email" placeholder="your@company.com" id="emailInput"/>
+      <button class="cta-submit" onclick="handleSubmit()">Request Briefing</button>
+    </div>
+    <p class="cta-note" id="ctaNote">We respond to every inquiry personally. No automated sequences.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Axi<span>o</span>m</div>
+  <ul class="footer-links">
+    <li><a href="#vision">Vision</a></li>
+    <li><a href="#work">Portfolio</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2025 Axiom Technologies. All rights reserved.</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  function animCursor() {
+    cursor.style.transform=`translate(${mx-5}px,${my-5}px)`;
+    rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1;
+    ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), 80);
+        if (e.target.id === 'stats' || e.target.querySelector && e.target.querySelector('[data-target]')) animateStats();
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  let statsAnimated = false;
+  function animateStats() {
+    if (statsAnimated) return; statsAnimated = true;
+    document.querySelectorAll('[data-target]').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const prefix = el.dataset.prefix||'';
+      const suffix = el.dataset.suffix||'';
+      let current = 0;
+      const step = target / 60;
+      const interval = setInterval(() => {
+        current = Math.min(current+step, target);
+        el.textContent = prefix + Math.round(current) + suffix;
+        if (current >= target) clearInterval(interval);
+      }, 20);
+    });
+  }
+
+  const testimonials = [
+    { quote: '"Axiom didn\'t build us software. They gave us the ability to think faster than our competitors — and that has proven to be worth considerably more."', name:'Helena Marsh', title:'Chief Technology Officer, Vantara Group' },
+    { quote: '"The platform they delivered in six months has done what our previous vendor promised in three years. The difference is simply that Axiom refuses to ship mediocrity."', name:'James Okafor', title:'CEO, Meridian Capital Partners' },
+    { quote: '"Working with Axiom reshaped how we think about what technology can do. Their attention to the invisible details — performance, reliability — is extraordinary."', name:'Priya Nair', title:'VP Engineering, Celeste Logistics' }
+  ];
+  let currentT = 0;
+  function setTestimonial(idx) {
+    currentT = idx;
+    const q=document.getElementById('testimonialQuote'),n=document.getElementById('authorName'),t=document.getElementById('authorTitle');
+    [q,n,t].forEach(el=>el.style.opacity='0');
+    setTimeout(()=>{
+      q.textContent=testimonials[idx].quote;
+      n.textContent=testimonials[idx].name;
+      t.textContent=testimonials[idx].title;
+      [q,n,t].forEach(el=>el.style.opacity='1');
+    },300);
+    document.querySelectorAll('.t-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  }
+  setInterval(()=>setTestimonial((currentT+1)%3), 5000);
+
+  function handleSubmit() {
+    const email=document.getElementById('emailInput').value;
+    const note=document.getElementById('ctaNote');
+    if (email&&email.includes('@')) {
+      note.textContent='✦ Thank you. A principal will be in touch shortly.';
+      note.style.color='var(--gold)'; note.style.opacity='1';
+      document.getElementById('emailInput').value='';
+    } else {
+      note.textContent='Please enter a valid email address.';
+      note.style.color='#e05555'; note.style.opacity='1';
+      setTimeout(()=>{ note.textContent='We respond to every inquiry personally. No automated sequences.'; note.style.color=''; note.style.opacity='0.7'; },2000);
+    }
+  }
+  document.getElementById('emailInput').addEventListener('keydown', e => { if(e.key==='Enter') handleSubmit(); });
+</script>
+</body>
+</html>
